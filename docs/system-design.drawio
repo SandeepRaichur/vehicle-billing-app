@@ -1,152 +1,215 @@
-<mxfile host="app.diagrams.net" modified="2026-12-02T06:25:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-02T07:05:00.000Z" agent="Antigravity" version="24.7.17" type="device">
   <diagram id="arch-overview" name="1. Production System Architecture">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+    <mxGraphModel dx="1800" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2060" pageHeight="1080" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- Title Banner -->
         <mxCell id="title-1" value="Bellad Accounts V3 — Production Full-Stack System Architecture (Migrated from AppSheet: 29 Tables, 125 Automations)" style="text;html=1;strokeColor=none;fillColor=#1e293b;fontColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=16;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="20" width="1520" height="45" as="geometry" />
+          <mxGeometry x="40" y="20" width="1980" height="48" as="geometry" />
         </mxCell>
 
-        <!-- Client Layer -->
-        <mxCell id="grp-client" value="Client &amp; Presentation Layer (Replaces 9 AppSheet UI/Filter/Dashboard Tables)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontColor=#1e3a8a;fontStyle=1;startSize=30;rounded=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="90" width="300" height="840" as="geometry" />
+        <!-- Column 1: Client Layer -->
+        <mxCell id="grp-client" value="Client &amp; Presentation Layer&#xa;(Replaces 9 AppSheet UI/Filter/Dashboard Tables)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontColor=#1e3a8a;fontStyle=1;startSize=44;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="310" height="870" as="geometry" />
         </mxCell>
-        <mxCell id="c-users" value="Staff / Accountants / Sales / Admins&#xa;(Role-based access via Users table)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dbeafe;strokeColor=#2563eb;" vertex="1" parent="grp-client">
-          <mxGeometry x="125" y="55" width="40" height="70" as="geometry" />
+        <mxCell id="c-users" value="Staff / Accountants / Sales / Admins&#xa;(Role-based access via Users)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="grp-client">
+          <mxGeometry x="135" y="60" width="40" height="65" as="geometry" />
         </mxCell>
         <mxCell id="c-web" value="Next.js / React Web App (TypeScript)&#xa;• Server-side Pagination &amp; Search&#xa;• Replaces Home Page, Welcome,&#xa;  Welcome Menu, Sub Menu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="grp-client">
-          <mxGeometry x="25" y="170" width="250" height="100" as="geometry" />
+          <mxGeometry x="25" y="180" width="260" height="105" as="geometry" />
         </mxCell>
         <mxCell id="c-filters" value="URL Query Params &amp; TanStack Query&#xa;• Replaces Filter, Filter Revinue,&#xa;  Stock Filter &amp; _Per User Settings&#xa;• Instant cached filtering (no full sync)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="grp-client">
-          <mxGeometry x="25" y="300" width="250" height="100" as="geometry" />
+          <mxGeometry x="25" y="315" width="260" height="105" as="geometry" />
         </mxCell>
         <mxCell id="c-dash" value="Analytics &amp; Reporting Views&#xa;• Replaces Sales Dashboard (17 cols)&#xa;  &amp; Revinue Dashboard (29 cols)&#xa;• Sub-second SQL charts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="grp-client">
-          <mxGeometry x="25" y="430" width="250" height="100" as="geometry" />
+          <mxGeometry x="25" y="450" width="260" height="105" as="geometry" />
         </mxCell>
         <mxCell id="c-upload" value="Bulk Upload &amp; Doc Uploader&#xa;• CSV/Excel Purchase/VIN Imports&#xa;• Direct S3 Pre-signed Uploads for&#xa;  Order form Supporting Documents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="grp-client">
-          <mxGeometry x="25" y="560" width="250" height="100" as="geometry" />
+          <mxGeometry x="25" y="585" width="260" height="105" as="geometry" />
         </mxCell>
         <mxCell id="c-ws" value="Realtime Notifications / Chat&#xa;• WebSockets / SSE&#xa;• Audit Chat &amp; Tally Billing Chat&#xa;• Live VIN &amp; Billing Status Updates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="grp-client">
-          <mxGeometry x="25" y="690" width="250" height="100" as="geometry" />
+          <mxGeometry x="25" y="720" width="260" height="105" as="geometry" />
         </mxCell>
 
-        <!-- API Gateway & Backend Services -->
-        <mxCell id="grp-api" value="Application &amp; API Layer (Node.js NestJS / Python FastAPI)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontColor=#14532d;fontStyle=1;startSize=30;rounded=1;" vertex="1" parent="1">
-          <mxGeometry x="390" y="90" width="430" height="840" as="geometry" />
+        <!-- Column 2: API Gateway & Backend Services -->
+        <mxCell id="grp-api" value="Application &amp; API Layer (Node.js NestJS / Python FastAPI)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontColor=#14532d;fontStyle=1;startSize=44;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="90" width="420" height="870" as="geometry" />
         </mxCell>
-        <mxCell id="a-gw" value="API Gateway + Auth Middleware&#xa;• JWT / OAuth2 Authentication&#xa;• RBAC Guard (Users, Ops Source, Branch Permissions)&#xa;• Rate Limiting &amp; Request Validation (Zod / Pydantic)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontSize=12;fontStyle=1;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="50" width="380" height="90" as="geometry" />
+        <mxCell id="a-gw" value="API Gateway + Auth Middleware&#xa;• JWT / OAuth2 Authentication (Argon2id)&#xa;• RBAC Guard (Users, Ops Source, Branch Scope)&#xa;• Rate Limiting &amp; Request Validation (Zod / Pydantic)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontSize=12;fontStyle=1;" vertex="1" parent="grp-api">
+          <mxGeometry x="25" y="60" width="370" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="a-vin" value="1. Purchase &amp; VIN Order Service&#xa;• Purchase Master &amp; Invoice Child Records&#xa;• VIN order form (normalized from 199 cols)&#xa;• Stock Transfer Requisition&#xa;• Order State Machine (Draft → Billing → Delivered / Cancelled)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="170" width="380" height="115" as="geometry" />
+        <mxCell id="a-vin" value="1. Purchase &amp; VIN Order Service&#xa;• Purchase Master &amp; Invoice Child Records&#xa;• VIN order form (normalized from 199 cols)&#xa;• Stock Transfer Requisition&#xa;• Order State Machine (Draft → Billing → Delivered)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
+          <mxGeometry x="25" y="185" width="370" height="115" as="geometry" />
         </mxCell>
         <mxCell id="a-bill" value="2. Billing, Tally &amp; Pricing Service&#xa;• Tally Billing Master (normalized from 185 cols)&#xa;• Tally Receipt &amp; Atomic Credited Amount Rollups&#xa;• Offer lists, Package lists, Sales Target&#xa;• Replaces 30+ AppSheet sync/rollup bots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="310" width="380" height="115" as="geometry" />
+          <mxGeometry x="25" y="330" width="370" height="115" as="geometry" />
         </mxCell>
         <mxCell id="a-audit" value="3. Audit, Locking &amp; Collaboration Service&#xa;• LOG Master &amp; LOG History (Immutable Audit Trail)&#xa;• Unfreeze / Record Lock Service&#xa;• Audit Chat &amp; Tally Billing Chat&#xa;• Master Dropdowns (Dropdown Source, Ops Source)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="450" width="380" height="115" as="geometry" />
+          <mxGeometry x="25" y="475" width="370" height="115" as="geometry" />
         </mxCell>
-        <mxCell id="a-analytics" value="4. Analytics &amp; Reporting API&#xa;• Indexed SQL Aggregations &amp; Materialized Views&#xa;• Sales Targets vs Actuals, Revenue &amp; Stock Aging&#xa;• Redis Caching (replaces heavy AppSheet Virtual Columns)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="590" width="380" height="105" as="geometry" />
+        <mxCell id="a-analytics" value="4. Analytics &amp; Reporting API&#xa;• Indexed SQL Aggregations &amp; Materialized Views&#xa;• Sales Targets vs Actuals, Revenue &amp; Stock Aging&#xa;• Redis Caching (replaces heavy Virtual Columns)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=12;" vertex="1" parent="grp-api">
+          <mxGeometry x="25" y="620" width="370" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="a-outbox" value="Transactional Outbox / Event Publisher&#xa;• Emits domain events safely on DB commit&#xa;  (OrderCreated, SentForBilling, ReceiptPosted, VINCancelled)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=12;" vertex="1" parent="grp-api">
-          <mxGeometry x="25" y="720" width="380" height="90" as="geometry" />
-        </mxCell>
-
-        <!-- Data & Storage Layer -->
-        <mxCell id="grp-data" value="Data, Cache &amp; Storage Layer" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;fontColor=#713f12;fontStyle=1;startSize=30;rounded=1;" vertex="1" parent="1">
-          <mxGeometry x="870" y="90" width="320" height="440" as="geometry" />
-        </mxCell>
-        <mxCell id="d-pg" value="PostgreSQL (Primary DB)&#xa;• Normalized Core Tables (~18 tables)&#xa;• Strict Foreign Keys &amp; Transactions&#xa;• Indexes on VIN, Status, Branch, Date&#xa;• Materialized Views for Dashboards" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#ca8a04;fontSize=12;" vertex="1" parent="grp-data">
-          <mxGeometry x="35" y="50" width="250" height="135" as="geometry" />
-        </mxCell>
-        <mxCell id="d-redis" value="Redis&#xa;• BullMQ Job Queue (Async Workers)&#xa;• Session &amp; Dashboard Query Cache&#xa;• Pub/Sub for Realtime Chat/Status" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#dc2626;fontSize=12;" vertex="1" parent="grp-data">
-          <mxGeometry x="35" y="205" width="250" height="105" as="geometry" />
-        </mxCell>
-        <mxCell id="d-s3" value="Object Storage (AWS S3 / GCS)&#xa;• Order form Supporting Documents&#xa;• Purchase Invoices &amp; Generated PDFs" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#0284c7;fontSize=12;" vertex="1" parent="grp-data">
-          <mxGeometry x="35" y="330" width="250" height="90" as="geometry" />
+        <mxCell id="a-outbox" value="Transactional Outbox / Event Publisher&#xa;• Emits domain events safely on DB commit&#xa;  (OrderCreated, SentForBilling, ReceiptPosted, Cancelled)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=12;" vertex="1" parent="grp-api">
+          <mxGeometry x="25" y="750" width="370" height="90" as="geometry" />
         </mxCell>
 
-        <!-- Async Workers & External Integrations -->
-        <mxCell id="grp-async" value="Async Workers &amp; External Integrations (Replaces 87 Active / 125 Total AppSheet Bots)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#581c87;fontStyle=1;startSize=30;rounded=1;" vertex="1" parent="1">
-          <mxGeometry x="870" y="560" width="690" height="370" as="geometry" />
+        <!-- Column 3: Data, Cache & Storage Layer -->
+        <mxCell id="grp-data" value="Data, Cache &amp; Storage Layer" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;fontColor=#713f12;fontStyle=1;startSize=44;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="970" y="90" width="310" height="870" as="geometry" />
+        </mxCell>
+        <mxCell id="d-pg" value="PostgreSQL 16 (Primary DB)&#xa;• Normalized Core Tables (~18 tables)&#xa;• Strict Foreign Keys &amp; ACID Tx&#xa;• Indexes on VIN, Status, Branch, Date&#xa;• Materialized Views for Dashboards" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#ca8a04;fontSize=12;" vertex="1" parent="grp-data">
+          <mxGeometry x="25" y="80" width="260" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="d-redis" value="Redis (Cache + BullMQ)&#xa;• BullMQ Job Queue (Async Workers)&#xa;• Session &amp; Dashboard Query Cache&#xa;• Pub/Sub for Realtime Chat/Status" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#dc2626;fontSize=12;" vertex="1" parent="grp-data">
+          <mxGeometry x="25" y="340" width="260" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="d-s3" value="Object Storage (AWS S3 / GCS)&#xa;• Order form Supporting Documents&#xa;• Purchase Invoices &amp; DMS Gate Passes&#xa;• Generated PDFs (Pre-signed URLs)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#0284c7;fontSize=12;" vertex="1" parent="grp-data">
+          <mxGeometry x="25" y="590" width="260" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- Column 4: Async Workers & External Integrations -->
+        <mxCell id="grp-async" value="Async Workers &amp; External Integrations&#xa;(Replaces 87 Active / 125 Total AppSheet Bots)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#581c87;fontStyle=1;startSize=44;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="90" width="640" height="870" as="geometry" />
         </mxCell>
         <mxCell id="w-import" value="Bulk Import Worker&#xa;• Vin Purchase invoice import&#xa;• Mass Upload (CSV/XLSX)&#xa;• Chunked validation &amp; DB upsert" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="grp-async">
-          <mxGeometry x="25" y="50" width="290" height="90" as="geometry" />
+          <mxGeometry x="30" y="90" width="275" height="110" as="geometry" />
         </mxCell>
         <mxCell id="w-wa" value="WhatsApp Notification Worker&#xa;• WhatsApp API &amp; WA Triggers (Insu BG/BT)&#xa;• PR Done Delivery updates&#xa;  (TATA Group / Bellad Group)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="grp-async">
-          <mxGeometry x="25" y="155" width="290" height="95" as="geometry" />
+          <mxGeometry x="30" y="270" width="275" height="115" as="geometry" />
         </mxCell>
         <mxCell id="w-erp" value="Accounting / ERP Sync Worker&#xa;• Ather Realbooks Bots (Discount/CSC/EMPS)&#xa;• BG &amp; BT API Triggers on Tally Receipt&#xa;• Propack Bot &amp; EBW Bot + Retries/DLQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="grp-async">
-          <mxGeometry x="25" y="265" width="290" height="90" as="geometry" />
+          <mxGeometry x="30" y="455" width="275" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-cron" value="Scheduler (Cron Jobs)&#xa;• Replaces 3 Scheduled Bots&#xa;• Sales Target Rollups &amp; Audit Alerts&#xa;• Stock Aging Notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="grp-async">
+          <mxGeometry x="30" y="640" width="275" height="110" as="geometry" />
         </mxCell>
 
         <mxCell id="ext-wa" value="WhatsApp Business API&#xa;(Customer &amp; Group Alerts)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;fontSize=12;fontStyle=1;" vertex="1" parent="grp-async">
-          <mxGeometry x="410" y="55" width="240" height="75" as="geometry" />
+          <mxGeometry x="375" y="280" width="235" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="ext-rb" value="Ather Realbooks / Tally&#xa;&amp; BG / BT APIs" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;fontSize=12;fontStyle=1;" vertex="1" parent="grp-async">
-          <mxGeometry x="410" y="160" width="240" height="80" as="geometry" />
-        </mxCell>
-        <mxCell id="ext-cron" value="Scheduler (Cron Jobs)&#xa;• Replaces 3 Scheduled Bots&#xa;• Sales Target Rollups &amp; Audit Alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="grp-async">
-          <mxGeometry x="410" y="265" width="240" height="85" as="geometry" />
+        <mxCell id="ext-rb" value="Ather Realbooks / Tally&#xa;&amp; BG / BT / Propack APIs" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;fontSize=12;fontStyle=1;" vertex="1" parent="grp-async">
+          <mxGeometry x="375" y="465" width="235" height="95" as="geometry" />
         </mxCell>
 
-        <!-- Edges -->
-        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;" edge="1" parent="1" source="c-users" target="c-web">
+        <!-- Clean Edges in Gutters (Zero overlaps!) -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-users" target="c-web">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="HTTPS / REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;" edge="1" parent="1" source="c-web" target="a-gw">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e3" value="Query / Filter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="c-filters" target="a-vin">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e4" value="Chart APIs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="c-dash" target="a-analytics">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e5" value="Pre-signed URL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;" edge="1" parent="1" source="c-upload" target="d-s3">
+
+        <!-- Gutter 1: Client -> API -->
+        <mxCell id="e2" value="HTTPS / REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-web" target="a-gw">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="360" y="700" />
-              <mxPoint x="360" y="950" />
-              <mxPoint x="1220" y="950" />
-              <mxPoint x="1220" y="465" />
+              <mxPoint x="400" y="323" />
+              <mxPoint x="400" y="198" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="SQL / Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;" edge="1" parent="1" source="a-vin" target="d-pg">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e7" value="Atomic Tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;" edge="1" parent="1" source="a-bill" target="d-pg">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e8" value="Cache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=1.5;" edge="1" parent="1" source="a-analytics" target="d-redis">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e9" value="Enqueue Jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=2;" edge="1" parent="1" source="a-outbox" target="d-redis">
+        <mxCell id="e3" value="Query / Filter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-filters" target="a-vin">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="845" y="855" />
-              <mxPoint x="845" y="348" />
+              <mxPoint x="400" y="458" />
+              <mxPoint x="400" y="333" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;" edge="1" parent="1" source="d-redis" target="w-import">
+        <mxCell id="e4" value="Chart APIs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-dash" target="a-analytics">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1210" y="348" />
-              <mxPoint x="1210" y="545" />
-              <mxPoint x="1040" y="545" />
+              <mxPoint x="400" y="593" />
+              <mxPoint x="400" y="763" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;" edge="1" parent="1" source="w-wa" target="ext-wa">
+        <mxCell id="e4b" value="WSS / SSE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;dashed=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-ws" target="a-audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="375" y="863" />
+              <mxPoint x="375" y="623" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Bottom Corridor: Client Upload -> S3 (zero crossings) -->
+        <mxCell id="e5" value="Pre-signed URL Upload" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c-upload" target="d-s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="754" />
+              <mxPoint x="360" y="990" />
+              <mxPoint x="920" y="990" />
+              <mxPoint x="920" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Gutter 2: API -> Data -->
+        <mxCell id="e6" value="SQL / Prisma" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="a-vin" target="d-pg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="315" />
+              <mxPoint x="910" y="226" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Atomic Tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="a-bill" target="d-pg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="478" />
+              <mxPoint x="930" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Cache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a-analytics" target="d-redis">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="763" />
+              <mxPoint x="900" y="503" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="Enqueue Jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="a-outbox" target="d-redis">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="945" y="885" />
+              <mxPoint x="945" y="539" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Gutter 3: Redis -> Workers (clean fan-out) -->
+        <mxCell id="e10a" value="Import Queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d-redis" target="w-import">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="466" />
+              <mxPoint x="1330" y="235" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10b" value="Notify Queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d-redis" target="w-wa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1350" y="503" />
+              <mxPoint x="1350" y="418" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10c" value="ERP Queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d-redis" target="w-erp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="539" />
+              <mxPoint x="1330" y="603" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Workers -> External APIs -->
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7e22ce;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="w-wa" target="ext-wa">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;" edge="1" parent="1" source="w-erp" target="ext-rb">
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7e22ce;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="w-erp" target="ext-rb">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -154,98 +217,103 @@
   </diagram>
 
   <diagram id="vin-flow" name="2. VIN-to-Billing Lifecycle Flow">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="920" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <mxCell id="f-title" value="Bellad Accounts V3 — End-to-End VIN Purchase, Order, Billing &amp; Tally Lifecycle" style="text;html=1;strokeColor=none;fillColor=#1e293b;fontColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=16;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="20" width="1520" height="45" as="geometry" />
+          <mxGeometry x="40" y="20" width="1640" height="48" as="geometry" />
         </mxCell>
 
         <!-- Step 1 -->
         <mxCell id="s1" value="1. Vehicle Purchase &amp; Inwarding&#xa;• Purchase Master + Invoice Child Records&#xa;• Bulk CSV/Excel via Async Worker&#xa;  (Vin Purchase invoice import / Mass Upload)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="60" y="120" width="290" height="100" as="geometry" />
+          <mxGeometry x="60" y="110" width="310" height="110" as="geometry" />
         </mxCell>
 
         <!-- Step 2 -->
         <mxCell id="s2" value="2. Stock Transfer (Optional)&#xa;• Stock Transfer Requisition&#xa;• Inter-yard / branch VIN movement&#xa;• Updates VIN Stock Status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="60" y="280" width="290" height="90" as="geometry" />
+          <mxGeometry x="60" y="290" width="310" height="100" as="geometry" />
         </mxCell>
 
         <!-- Step 3 -->
         <mxCell id="s3" value="3. Customer Order Creation&#xa;• VIN order form (Order, Customer, Finance)&#xa;• Attach Supporting Documents (S3)&#xa;• Apply Offer lists &amp; Package lists" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="430" y="120" width="300" height="100" as="geometry" />
+          <mxGeometry x="460" y="110" width="310" height="110" as="geometry" />
         </mxCell>
 
         <!-- Decision: Freeze / Correction / Cancel -->
         <mxCell id="s-cancel" value="Order Correction / Cancel Branch&#xa;• VIN Cancelled → Release VIN to Stock&#xa;• Order for correction → Tally Correction&#xa;• Unfreeze request (Admin Unlock)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="430" y="280" width="300" height="95" as="geometry" />
+          <mxGeometry x="460" y="290" width="310" height="100" as="geometry" />
         </mxCell>
 
         <!-- Step 4 -->
         <mxCell id="s4" value="4. Send for Billing (Atomic Tx)&#xa;• Status: ORDER_CONFIRMED → SENT_FOR_BILLING&#xa;• Locks Order record (Freeze)&#xa;• Audit Chat / Tally Billing Chat notes&#xa;• Logs change to LOG Master &amp; LOG History" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="810" y="120" width="320" height="100" as="geometry" />
+          <mxGeometry x="860" y="110" width="340" height="110" as="geometry" />
         </mxCell>
 
         <!-- Step 5 -->
         <mxCell id="s5" value="5. Tally Billing &amp; Invoicing&#xa;• Creates Tally Billing Master record&#xa;• Links VIN order form &amp; Invoice Child Records&#xa;• Billing status synced to Order &amp; VIN&#xa;  (single DB transaction, no lag)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="810" y="280" width="320" height="100" as="geometry" />
+          <mxGeometry x="860" y="290" width="340" height="110" as="geometry" />
         </mxCell>
 
         <!-- Step 6 -->
         <mxCell id="s6" value="6. Receipts &amp; Financial Rollups&#xa;• Tally Receipt recorded&#xa;• Atomic rollup updates:&#xa;  - Total Amount Credited&#xa;  - Offer &amp; Package credited totals&#xa;• Audit Recovery checks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#7c3aed;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="1210" y="120" width="320" height="115" as="geometry" />
+          <mxGeometry x="1310" y="110" width="340" height="120" as="geometry" />
         </mxCell>
 
         <!-- Step 7 Async Outbox -->
-        <mxCell id="s7" value="7. Async Queue (Redis + BullMQ)&#xa;Triggered after DB Commit (Non-blocking)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#581c87;fontStyle=1;startSize=35;rounded=1;" vertex="1" parent="1">
-          <mxGeometry x="60" y="450" width="1470" height="230" as="geometry" />
+        <mxCell id="s7" value="7. Async Queue (Redis + BullMQ) — Triggered after DB Commit (Non-blocking)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#581c87;fontStyle=1;startSize=38;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="490" width="1590" height="230" as="geometry" />
         </mxCell>
         <mxCell id="q1" value="Realbooks / ERP Sync&#xa;• Ather Realbooks Rules&#xa;  (Discount, CSC, EMPS, Round-off)&#xa;• Propack Bot &amp; EBW Bot&#xa;• MG Discount 5% / 40%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="s7">
-          <mxGeometry x="40" y="60" width="310" height="130" as="geometry" />
+          <mxGeometry x="40" y="65" width="330" height="130" as="geometry" />
         </mxCell>
         <mxCell id="q2" value="BG / BT API Triggers&#xa;• BG API Trigger on Tally Receipt&#xa;• BT API Trigger on Tally Receipt&#xa;• Idempotent webhook retries + DLQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="s7">
-          <mxGeometry x="400" y="60" width="310" height="130" as="geometry" />
+          <mxGeometry x="430" y="65" width="330" height="130" as="geometry" />
         </mxCell>
         <mxCell id="q3" value="WhatsApp Delivery &amp; Insu Alerts&#xa;• WA Trigger With/Without Insu (BG / BT)&#xa;• WA API PR Done Delivery Update&#xa;  (TATA Group &amp; Bellad Group)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="s7">
-          <mxGeometry x="760" y="60" width="310" height="130" as="geometry" />
+          <mxGeometry x="820" y="65" width="330" height="130" as="geometry" />
         </mxCell>
         <mxCell id="q4" value="Dashboard Refresh &amp; Targets&#xa;• Update Sales Target progress&#xa;• Refresh Materialized Views&#xa;  (Sales &amp; Revenue Dashboards)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=12;" vertex="1" parent="s7">
-          <mxGeometry x="1120" y="60" width="310" height="130" as="geometry" />
+          <mxGeometry x="1210" y="65" width="330" height="130" as="geometry" />
         </mxCell>
 
-        <!-- Flow Arrows -->
-        <mxCell id="fe1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;" edge="1" parent="1" source="s1" target="s3">
+        <!-- Clean Flow Arrows -->
+        <mxCell id="fe1" value="VIN In Stock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1" target="s3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="fe2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="s1" target="s2">
+        <mxCell id="fe2" value="Transfer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;dashed=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1" target="s2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="fe3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="s2" target="s3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="fe4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;" edge="1" parent="1" source="s3" target="s4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="fe5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="s3" target="s-cancel">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="fe6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;" edge="1" parent="1" source="s4" target="s5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="fe7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;" edge="1" parent="1" source="s5" target="s6">
+        <mxCell id="fe3" value="Received" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;dashed=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2" target="s3">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1170" y="330" />
-              <mxPoint x="1170" y="178" />
+              <mxPoint x="415" y="340" />
+              <mxPoint x="415" y="193" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="fe8" value="Emit Domain Events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;" edge="1" parent="1" source="s5" target="s7">
+        <mxCell id="fe4" value="Verified" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3" target="s4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="fe9" value="ReceiptPosted Event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;" edge="1" parent="1" source="s6" target="s7">
+        <mxCell id="fe5" value="Cancel / Edit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#dc2626;strokeWidth=1.5;dashed=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3" target="s-cancel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe6" value="Frozen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe7" value="Billed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s5" target="s6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1255" y="345" />
+              <mxPoint x="1255" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fe8" value="BillingApproved Event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.61;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s5" target="s7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe9" value="ReceiptPosted Event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333ea;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.89;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s6" target="s7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -253,161 +321,169 @@
   </diagram>
 
   <diagram id="db-erd" name="3. Normalized Database ERD">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+    <mxGraphModel dx="1680" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="960" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <mxCell id="erd-title" value="Bellad Accounts V3 — Normalized PostgreSQL Schema (Mapped from 29 AppSheet Sheets)" style="text;html=1;strokeColor=none;fillColor=#1e293b;fontColor=#ffffff;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=16;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="20" width="1520" height="45" as="geometry" />
+          <mxGeometry x="40" y="20" width="1680" height="48" as="geometry" />
         </mxCell>
 
-        <!-- Purchase Master -->
-        <mxCell id="t-pm" value="purchase_masters (Purchase Master - 31 cols)&#xa;──────────────────────────────&#xa;PK id (Purchase Unique Id)&#xa;vin_number (UNIQUE, INDEXED)&#xa;invoice_no, supplier, model, branch&#xa;purchase_date, status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="60" y="100" width="300" height="120" as="geometry" />
+        <!-- Column 1: Purchase & Stock -->
+        <mxCell id="t-pm" value="purchase_masters (Purchase Master - 31 cols)&#xa;──────────────────────────────&#xa;PK id (Purchase Unique Id)&#xa;vin_number (UNIQUE, INDEXED)&#xa;invoice_no, vendor_name, brand, branch&#xa;invoice_date, invoice_amount, final_status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="320" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="t-icr" value="invoice_child_records (56 cols)&#xa;──────────────────────────────&#xa;PK id (Inv Child Rec Unique ID)&#xa;FK purchase_id → purchase_masters.id&#xa;vin_number (INDEXED), chassis_no, engine_no&#xa;cgst, igst, cess, fame, stock_status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="305" width="320" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="t-str" value="stock_transfers (31 cols) + stock_transfer_items&#xa;──────────────────────────────&#xa;PK id | FK vin_child_id&#xa;from_branch, to_branch, branch_status&#xa;dms_gate_pass_url, sales_tax_invoice_url" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#e0f2fe;strokeColor=#0284c7;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="485" width="320" height="110" as="geometry" />
         </mxCell>
 
-        <!-- Invoice Child Records -->
-        <mxCell id="t-icr" value="invoice_child_records (56 cols)&#xa;──────────────────────────────&#xa;PK id (Inv Child Rec Unique ID)&#xa;FK purchase_id → purchase_masters.id&#xa;vin_number (INDEXED), chassis_no, engine_no&#xa;cost_breakup, stock_status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="60" y="270" width="300" height="120" as="geometry" />
+        <!-- Column 2: VIN Order Form & Children -->
+        <mxCell id="t-vof" value="vin_orders (VIN order form - 199 cols normalized)&#xa;────────────────────────────────────&#xa;PK id (Order Unique ID)&#xa;FK created_by → users.id | FK vin_child_id&#xa;vin_number, customer_name, branch, brand&#xa;billing_status, is_frozen, bm_bh_verified&#xa;*Split 199 cols into: vin_order_financing,&#xa; vin_order_insurance, vin_order_delivery" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="120" width="360" height="165" as="geometry" />
         </mxCell>
-
-        <!-- Stock Transfer Requisition -->
-        <mxCell id="t-str" value="stock_transfers (31 cols)&#xa;──────────────────────────────&#xa;PK id (Unique id)&#xa;FK vin_id / vin_number&#xa;from_branch, to_branch, status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#e0f2fe;strokeColor=#0284c7;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="60" y="440" width="300" height="100" as="geometry" />
-        </mxCell>
-
-        <!-- VIN Order Form (Normalized) -->
-        <mxCell id="t-vof" value="vin_orders (VIN order form - 199 cols normalized)&#xa;────────────────────────────────────&#xa;PK id (Order Unique ID)&#xa;FK created_by → users.id&#xa;vin_number, customer_name, phone, branch&#xa;order_status, billing_status, is_frozen&#xa;*Split 199 cols into: order_core,&#xa; order_financing, order_insurance, order_delivery" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="450" y="100" width="340" height="160" as="geometry" />
-        </mxCell>
-
-        <!-- Child tables of VIN Order Form -->
         <mxCell id="t-docs" value="order_documents (Supporting Docs - 8 cols)&#xa;PK id | FK order_id → vin_orders.id | s3_key" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="450" y="300" width="340" height="55" as="geometry" />
+          <mxGeometry x="460" y="325" width="360" height="55" as="geometry" />
         </mxCell>
-        <mxCell id="t-offers" value="offer_lists (Offer lists - 8 cols)&#xa;PK id | FK order_id → vin_orders.id | amount, credited" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="450" y="370" width="340" height="55" as="geometry" />
+        <mxCell id="t-offers" value="offer_lists (Offer lists - 8 cols)&#xa;PK id | FK order_id → vin_orders.id | offer_amount, credited" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="400" width="360" height="55" as="geometry" />
         </mxCell>
-        <mxCell id="t-pkgs" value="package_lists (Package lists - 8 cols)&#xa;PK id | FK order_id → vin_orders.id | amount, credited" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="450" y="440" width="340" height="55" as="geometry" />
+        <mxCell id="t-pkgs" value="package_lists (Package lists - 8 cols)&#xa;PK id | FK order_id → vin_orders.id | package_amount, credited" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="475" width="360" height="55" as="geometry" />
         </mxCell>
-        <mxCell id="t-unfreeze" value="unfreeze_requests (Unfreeze - 17 cols)&#xa;PK id | FK order_id → vin_orders.id | reason, approved_by" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="450" y="510" width="340" height="55" as="geometry" />
-        </mxCell>
-
-        <!-- Tally Billing Master -->
-        <mxCell id="t-tbm" value="tally_billings (Tally Billing Master - 185 cols normalized)&#xa;────────────────────────────────────&#xa;PK id (Tally Billing Unique ID)&#xa;FK order_id → vin_orders.id (Order Form Ref ID)&#xa;FK vin_child_id → invoice_child_records.id (Vin Ref Id)&#xa;tally_voucher_no, invoice_amount, tax_breakup&#xa;*Split 185 cols into: billing_header,&#xa; billing_taxes, billing_discounts, billing_erp_sync" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fef3c7;strokeColor=#d97706;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="880" y="100" width="360" height="160" as="geometry" />
+        <mxCell id="t-unfreeze" value="unfreeze_requests (Unfreeze - 17 cols)&#xa;PK id | FK order_id → vin_orders.id | columns_name, status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="550" width="360" height="55" as="geometry" />
         </mxCell>
 
-        <!-- Tally Receipt -->
-        <mxCell id="t-tr" value="tally_receipts (Tally Receipt - 10 cols)&#xa;──────────────────────────────&#xa;PK id (Tally Receipt Unique ID)&#xa;FK order_id → vin_orders.id&#xa;amount_credited, payment_mode, bg_bt_ref" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#ede9fe;strokeColor=#7c3aed;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="880" y="300" width="360" height="100" as="geometry" />
+        <!-- Column 3: Tally Billing, Receipts & Chats -->
+        <mxCell id="t-tbm" value="tally_billings (Tally Billing Master - 185 cols normalized)&#xa;────────────────────────────────────&#xa;PK id (Tally Billing Unique ID)&#xa;FK order_id → vin_orders.id (Order Form Ref ID)&#xa;FK vin_child_id → invoice_child_records.id (Vin Ref Id)&#xa;booking_id, bulk_pr_id, accounts_approval&#xa;*Split 185 cols into: tally_billing_taxes,&#xa; tally_billing_erp_sync" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fef3c7;strokeColor=#d97706;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="930" y="120" width="380" height="165" as="geometry" />
         </mxCell>
-
-        <!-- Chats -->
+        <mxCell id="t-tr" value="tally_receipts (Tally Receipt - 10 cols)&#xa;──────────────────────────────&#xa;PK id (Tally Receipt Unique ID)&#xa;FK order_id → vin_orders.id&#xa;receipt_no, amount, mode_of_payment" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#ede9fe;strokeColor=#7c3aed;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="930" y="325" width="380" height="105" as="geometry" />
+        </mxCell>
         <mxCell id="t-tbc" value="tally_billing_chats (9 cols)&#xa;PK id | FK order_id | FK billing_id | message" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fefce8;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="880" y="420" width="360" height="55" as="geometry" />
+          <mxGeometry x="930" y="455" width="380" height="60" as="geometry" />
         </mxCell>
         <mxCell id="t-ac" value="audit_chats (9 cols)&#xa;PK id | FK billing_id → tally_billings.id | message" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fefce8;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="880" y="490" width="360" height="55" as="geometry" />
+          <mxGeometry x="930" y="540" width="380" height="60" as="geometry" />
         </mxCell>
 
-        <!-- Users & Audit Logs -->
-        <mxCell id="t-users" value="users (Users - 29 cols)&#xa;──────────────────────────────&#xa;PK id | email, role, branch, active" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1300" y="100" width="260" height="90" as="geometry" />
+        <!-- Column 4: Users, Audit Logs & Reference -->
+        <mxCell id="t-users" value="users (Users - 29 cols)&#xa;──────────────────────────────&#xa;PK id | login_id, email, password_hash&#xa;designation, department, firm, brand, branch" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="120" width="320" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="t-logm" value="log_masters (15 cols)&#xa;PK id | FK user_id → users.id" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="1300" y="220" width="260" height="60" as="geometry" />
+        <mxCell id="t-logm" value="log_masters (15 cols)&#xa;PK id | FK user_id → users.id | action" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="255" width="320" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="t-logh" value="log_histories (6 cols)&#xa;PK id | FK log_master_id → log_masters.id" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="1300" y="305" width="260" height="60" as="geometry" />
+        <mxCell id="t-logh" value="log_histories (6 cols)&#xa;PK id | FK log_master_id → log_masters.id | diff" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="355" width="320" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="t-ref" value="Reference &amp; Targets&#xa;• dropdown_sources (15 cols)&#xa;• ops_sources (7 cols)&#xa;• sales_targets (13 cols)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="1300" y="395" width="260" height="90" as="geometry" />
+        <mxCell id="t-ref" value="Reference, Targets &amp; Outbox&#xa;• dropdown_sources (15 cols)&#xa;• ops_sources (7 cols)&#xa;• sales_targets (13 cols)&#xa;• outbox_events (Async Queue)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f1f5f9;strokeColor=#475569;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="455" width="320" height="115" as="geometry" />
         </mxCell>
 
         <!-- Eliminated Tables Box -->
-        <mxCell id="t-elim" value="Eliminated AppSheet-Only Tables (9 tables → Moved to Frontend State, URL Params &amp; SQL Views)&#xa;Home Page (9 cols) • Welcome (6 cols) • Welcome Menu (7 cols) • Sub Menu (7 cols) • Filter (25 cols) • Filter Revinue (16 cols) • Stock Filter (11 cols) • Sales Dashboard (17 cols) • Revinue Dashboard (29 cols) • Sync (4 cols) • _Per User Settings (15 cols)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#ef4444;fontColor=#991b1b;fontSize=12;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="60" y="620" width="1500" height="75" as="geometry" />
+        <mxCell id="t-elim" value="Eliminated AppSheet-Only Tables (11 sheets → Replaced by Frontend Routes, URL Query Params &amp; SQL Materialized Views)&#xa;Home Page (9 cols) • Welcome (6 cols) • Welcome Menu (7 cols) • Sub Menu (7 cols) • Filter (25 cols) • Filter Revinue (16 cols) • Stock Filter (11 cols) • Sales Dashboard (17 cols) • Revinue Dashboard (29 cols) • Sync (4 cols) • _Per User Settings (15 cols)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#ef4444;fontColor=#991b1b;fontSize=12;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="1680" height="80" as="geometry" />
         </mxCell>
 
-        <!-- FK Edges -->
-        <mxCell id="er1" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=1.5;" edge="1" parent="1" source="t-pm" target="t-icr">
+        <!-- Clean FK Edges in Gutters -->
+        <mxCell id="er1" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-pm" target="t-icr">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="er2" value="Vin Ref Id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=1.5;" edge="1" parent="1" source="t-icr" target="t-tbm">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="405" y="330" />
-              <mxPoint x="405" y="75" />
-              <mxPoint x="1060" y="75" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="er3" value="Order Form Ref ID" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;" edge="1" parent="1" source="t-vof" target="t-tbm">
+        <mxCell id="er1b" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284c7;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-icr" target="t-str">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="er4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="t-vof" target="t-docs">
+
+        <!-- Invoice Child Records -> Tally Billing Master routed cleanly over top corridor y=90 -->
+        <mxCell id="er2" value="Vin Ref Id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-icr" target="t-tbm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="336" />
+              <mxPoint x="400" y="90" />
+              <mxPoint x="1120" y="90" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="er3" value="Order Form Ref ID" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-tbm">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="er5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="t-vof" target="t-offers">
+
+        <!-- VIN Order Form -> Child tables via clean left spine x=430 -->
+        <mxCell id="er4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-docs">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="420" y="180" />
-              <mxPoint x="420" y="397" />
+              <mxPoint x="430" y="244" />
+              <mxPoint x="430" y="353" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="t-vof" target="t-pkgs">
+        <mxCell id="er5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-offers">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="420" y="180" />
-              <mxPoint x="420" y="467" />
+              <mxPoint x="430" y="244" />
+              <mxPoint x="430" y="428" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;" edge="1" parent="1" source="t-vof" target="t-unfreeze">
+        <mxCell id="er6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-pkgs">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="420" y="180" />
-              <mxPoint x="420" y="537" />
+              <mxPoint x="430" y="244" />
+              <mxPoint x="430" y="503" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=1.5;" edge="1" parent="1" source="t-vof" target="t-tr">
+        <mxCell id="er7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16a34a;strokeWidth=1.5;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-unfreeze">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="830" y="210" />
-              <mxPoint x="830" y="350" />
+              <mxPoint x="430" y="244" />
+              <mxPoint x="430" y="578" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=1.5;" edge="1" parent="1" source="t-tbm" target="t-tbc">
+
+        <!-- VIN Order Form -> Tally Receipt in gutter x=875 -->
+        <mxCell id="er8" value="Order Ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-vof" target="t-tr">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1265" y="180" />
-              <mxPoint x="1265" y="447" />
+              <mxPoint x="875" y="252" />
+              <mxPoint x="875" y="378" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=1.5;" edge="1" parent="1" source="t-tbm" target="t-ac">
+
+        <!-- Tally Billing Master -> Chats via right spine x=1350 -->
+        <mxCell id="er9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=1.5;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-tbm" target="t-tbc">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1265" y="180" />
-              <mxPoint x="1265" y="517" />
+              <mxPoint x="1350" y="244" />
+              <mxPoint x="1350" y="485" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="er11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="t-users" target="t-logm">
+        <mxCell id="er10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ca8a04;strokeWidth=1.5;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-tbm" target="t-ac">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1350" y="244" />
+              <mxPoint x="1350" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Users -> LOG Master -> LOG History -->
+        <mxCell id="er11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-users" target="t-logm">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="er12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="t-logm" target="t-logh">
+        <mxCell id="er12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t-logm" target="t-logh">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
 </mxfile>
-
