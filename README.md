@@ -33,15 +33,16 @@ Analysis of `Bellad Accounts V3_Schema_Full_2026-12-02.json` reveals the exact r
 
 | Layer | Preferred Technology | Why Chosen |
 | :--- | :--- | :--- |
-| **Frontend** | **Next.js (App Router) + React + TypeScript + Tailwind CSS** | Server-side rendering, fast route transitions, strict typing, role-based UI views. |
-| **Client State & Tables** | **TanStack Query + TanStack Table + Zod** | Paginated server queries, URL-synced filters (replaces `Filter*` sheets), optimistic UI updates. |
-| **Backend API** | **FastAPI (Python 3.12+) + Uvicorn + Pydantic v2** | Auto-validated requests, OpenAPI/Swagger at `/docs`, SQLAlchemy 2.0 async, Alembic migrations. |
-| **Primary Database** | **PostgreSQL 16** + **SQLAlchemy 2.0 (async)** + **Alembic** | ACID transactions for billing/receipt rollups, strict foreign keys, composite indexes, materialized views for dashboards. |
-| **Cache & Job Queue** | **Redis + ARQ** *(or Celery)* | Replaces AppSheet bots with reliable async workers, retries, backoff, dead-letter queues (DLQ), and query caching. |
-| **Auth** | **PyJWT + Argon2 (passlib)** | Salted Argon2id hashes, short-lived JWT access tokens + HttpOnly refresh cookies. |
-| **Realtime Updates** | **WebSockets / Server-Sent Events (SSE)** via Redis Pub/Sub | Powers live `Audit Chat`, `Tally Billing Chat`, and instant billing status updates without manual sync. |
-| **File & Document Storage** | **AWS S3 / Google Cloud Storage** | Stores `Order form Supporting Documents`, Aadhar/BH Passing docs, DMS Gate Passes, and purchase invoice scans via pre-signed URLs. |
-| **Observability** | **Pino/Winston + OpenTelemetry + Sentry + Prometheus/Grafana** | Structured request tracing, slow-query monitoring, and webhook failure alerting. |
+| **Frontend** | **Next.js (App Router) + React + TypeScript + Tailwind CSS** | Server-side rendering, fast route transitions, strict typing, role-based UI views, and zero full-table client syncs. |
+| **Client State & Tables** | **TanStack Query + TanStack Table + Zod** | Server-state caching, paginated/virtualized grids, URL-synced filters (replaces `Filter*` sheets), and client-side form validation. |
+| **Backend API** | **Python 3.12+ / FastAPI + Pydantic v2** | High-performance async REST API, strict request/response schema validation, explicit state-machine enforcement, RBAC middleware, and auto-generated OpenAPI/Swagger (`/docs`). |
+| **ORM & Migrations** | **SQLAlchemy 2.0 (Async) + `asyncpg` + Alembic** | Explicit async ACID transactions, row-level locking (`SELECT ... FOR UPDATE`), and version-controlled PostgreSQL migrations. |
+| **Primary Database** | **Supabase PostgreSQL 16** (with Supavisor Pooling) | Managed PostgreSQL with ACID transactions, strict foreign keys, composite indexes, materialized views for dashboards, and connection pooling. |
+| **Cache & Job Queue** | **Redis + ARQ / Celery** (Python Async Workers) | Replaces AppSheet bots with reliable background workers, exponential backoff retries, dead-letter queues (DLQ), repeatable cron jobs, and dashboard caching. |
+| **Auth & Security** | **PyJWT + Argon2id (`pwdlib` / `passlib`)** | Salted Argon2id password hashes, short-lived JWT access tokens + HttpOnly refresh cookies, and Firm/Brand/Branch RBAC. |
+| **Realtime Updates** | **FastAPI WebSockets / SSE** via **Redis Pub/Sub** | Powers live `Audit Chat`, `Tally Billing Chat`, bulk import progress streams, and instant billing status updates without manual sync. |
+| **File & Document Storage** | **Supabase Storage** (Private Buckets + Signed URLs) | Stores `Order form Supporting Documents`, Aadhar/BH Passing docs, DMS Gate Passes, and purchase invoice scans via short-lived signed URLs (never stored as blobs in PostgreSQL). |
+| **Observability** | **structlog + OpenTelemetry + Sentry + Prometheus/Grafana** | JSON structured logging with request/trace IDs, slow-query monitoring, worker failure alerting, and API latency metrics. |
 
 ---
 
