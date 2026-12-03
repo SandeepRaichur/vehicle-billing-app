@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
+import { FiSearch, FiX } from "react-icons/fi";
+import { HiOutlineSparkles } from "react-icons/hi2";
 import {
   Activity,
   AlertTriangle,
@@ -23,6 +26,14 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  EmptyState,
+  KpiCard,
+  LoadingSkeleton,
+  ProgressBar,
+  SectionHeader,
+  StatusBadge as Badge,
+} from "@/components/ui/DesignSystem";
+import {
   apiFetch,
   formatINR,
   type AuditLogItem,
@@ -43,35 +54,6 @@ type TabId =
   | "billing"
   | "receipts"
   | "audit";
-
-const STATUS_BADGE: Record<string, string> = {
-  IN_STOCK: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  ALLOCATED: "bg-amber-100 text-amber-800 border-amber-200",
-  ORDER_DRAFT: "bg-slate-100 text-slate-700 border-slate-200",
-  ORDER_VERIFIED: "bg-blue-100 text-blue-800 border-blue-200",
-  SENT_FOR_BILLING: "bg-indigo-100 text-indigo-800 border-indigo-200",
-  CORRECTION_REQUESTED: "bg-rose-100 text-rose-800 border-rose-200",
-  BILLED: "bg-purple-100 text-purple-800 border-purple-200",
-  RECEIPT_POSTED: "bg-teal-100 text-teal-800 border-teal-200",
-  DELIVERED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  CANCELLED: "bg-red-100 text-red-800 border-red-200",
-  PENDING: "bg-amber-100 text-amber-800 border-amber-200",
-  APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  DISPATCHED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  CORRECTION: "bg-rose-100 text-rose-800 border-rose-200",
-};
-
-function Badge({ label }: { label: string }) {
-  const cls =
-    STATUS_BADGE[label] ?? "bg-slate-100 text-slate-700 border-slate-200";
-  return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}`}
-    >
-      {label.replaceAll("_", " ")}
-    </span>
-  );
-}
 
 export default function BelladDemoApp() {
   const qc = useQueryClient();
@@ -424,39 +406,110 @@ export default function BelladDemoApp() {
     (v) => v.stock_status === "IN_STOCK"
   );
   const kpis = dashboardQuery.data?.kpis;
+  const pendingBillingsCount = (billingsQuery.data ?? []).filter(
+    (b) => b.accounts_approval === "PENDING"
+  ).length;
+  const pendingOutboxCount = (outboxQuery.data ?? []).filter(
+    (o) => o.status === "PENDING"
+  ).length;
 
-  const navItems: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
+  const roleBadgeClass: Record<string, string> = {
+    SALES: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30",
+    BM_BH: "bg-sky-500/20 text-sky-200 border-sky-400/30",
+    ACCOUNTS: "bg-purple-500/20 text-purple-200 border-purple-400/30",
+    AUDITOR: "bg-amber-500/20 text-amber-200 border-amber-400/30",
+    ADMIN: "bg-rose-500/20 text-rose-200 border-rose-400/30",
+  };
+
+  const navItems: {
+    id: TabId;
+    label: string;
+    icon: typeof LayoutDashboard;
+    count?: number;
+  }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "inventory", label: "VIN Inventory", icon: Car },
-    { id: "orders", label: "VIN Orders & KYC", icon: FileText },
-    { id: "billing", label: "Tally Billing Queue", icon: ClipboardCheck },
-    { id: "receipts", label: "Receipts & Delivery", icon: Receipt },
-    { id: "audit", label: "Audit & Outbox", icon: Webhook },
+    {
+      id: "inventory",
+      label: "VIN Inventory",
+      icon: Car,
+      count: inStockVins.length || undefined,
+    },
+    {
+      id: "orders",
+      label: "VIN Orders & KYC",
+      icon: FileText,
+      count: (ordersQuery.data ?? []).length || undefined,
+    },
+    {
+      id: "billing",
+      label: "Tally Billing Queue",
+      icon: ClipboardCheck,
+      count: pendingBillingsCount || undefined,
+    },
+    {
+      id: "receipts",
+      label: "Receipts & Delivery",
+      icon: Receipt,
+      count: (receiptsQuery.data ?? []).length || undefined,
+    },
+    {
+      id: "audit",
+      label: "Audit & Outbox",
+      icon: Webhook,
+      count: pendingOutboxCount || undefined,
+    },
+  ];
+
+  const flowSteps: {
+    step: number;
+    title: string;
+    role: string;
+    tab: TabId;
+  }[] = [
+    { step: 1, title: "Inward Purchase & VIN", role: "Any / Admin", tab: "inventory" },
+    { step: 2, title: "Create Order & KYC", role: "SALES", tab: "orders" },
+    { step: 3, title: "Verify & Send for Billing", role: "BM_BH", tab: "orders" },
+    { step: 4, title: "Tally Approve & Sync", role: "ACCOUNTS", tab: "billing" },
+    { step: 5, title: "Post Receipt & Deliver", role: "ACCOUNTS", tab: "receipts" },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      <header className="bg-slate-900 text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-md border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="bg-indigo-500 p-2 rounded-lg">
+          <motion.div
+            whileHover={{ rotate: -6, scale: 1.05 }}
+            className="bg-gradient-to-br from-indigo-500 to-violet-600 p-2.5 rounded-xl shadow-sm"
+          >
             <Car className="w-5 h-5 text-white" />
-          </div>
+          </motion.div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-semibold text-base tracking-tight">
                 Bellad Accounts V3
               </h1>
-              <span className="text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-                Next.js + FastAPI + Supabase PG
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                <HiOutlineSparkles className="w-3 h-3" />
+                Next.js + FastAPI + Supabase
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Interactive Production Prototype — Vehicle Billing & Inventory
+              Vehicle Billing, Inventory &amp; Tally Reconciliation
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
+          {currentUser && (
+            <span
+              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                roleBadgeClass[currentUser.role] ??
+                "bg-slate-700 text-slate-200 border-slate-600"
+              }`}
+            >
+              {currentUser.role}
+            </span>
+          )}
           <div className="text-right hidden sm:block">
             <div className="text-xs font-medium text-white">
               {currentUser?.full_name ?? "Connecting..."}
@@ -469,37 +522,50 @@ export default function BelladDemoApp() {
             aria-label="Switch Demo Role"
             value={currentUser?.login_id ?? "sales"}
             onChange={(e) => switchRole(e.target.value)}
-            className="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="!bg-slate-800 border border-slate-700 !text-white text-xs rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
           >
             {(demoUsersQuery.data ?? []).map((u) => (
-              <option key={u.login_id} value={u.login_id}>
-                Role: {u.role} ({u.full_name})
+              <option key={u.login_id} value={u.login_id} className="bg-slate-800 text-white">
+                Switch Role: {u.role} ({u.full_name})
               </option>
             ))}
           </select>
         </div>
       </header>
 
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium border ${
-            toast.type === "ok"
-              ? "bg-emerald-900 text-emerald-50 border-emerald-700"
-              : "bg-rose-900 text-rose-50 border-rose-700"
-          }`}
-        >
-          {toast.type === "ok" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-          )}
-          <span>{toast.msg}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium border ${
+              toast.type === "ok"
+                ? "bg-emerald-900 text-emerald-50 border-emerald-700"
+                : "bg-rose-900 text-rose-50 border-rose-700"
+            }`}
+          >
+            {toast.type === "ok" ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-300" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300" />
+            )}
+            <span>{toast.msg}</span>
+            <button
+              onClick={() => setToast(null)}
+              className="ml-1 opacity-70 hover:opacity-100"
+              aria-label="Dismiss"
+            >
+              <FiX className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="flex flex-1">
-        <aside className="w-60 bg-white border-r border-slate-200 p-4 hidden md:flex flex-col gap-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">
+        <aside className="w-64 bg-white border-r border-slate-200 p-4 hidden md:flex flex-col gap-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-1">
             Modules
           </div>
           {navItems.map((item) => {
@@ -509,14 +575,34 @@ export default function BelladDemoApp() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
+                className={`relative flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-left ${
                   active
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "text-indigo-700"
+                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
+                {active && (
+                  <motion.div
+                    layoutId="activeNavPill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 bg-indigo-50 border border-indigo-100 rounded-xl"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-3">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {item.label}
+                </span>
+                {item.count !== undefined && (
+                  <span
+                    className={`relative z-10 text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                      active
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -526,12 +612,12 @@ export default function BelladDemoApp() {
             <p>1. Switch to <b>SALES</b> → Create Order</p>
             <p>2. Switch to <b>BM_BH</b> → Verify</p>
             <p>3. <b>Send for Billing</b> (Freezes!)</p>
-            <p>4. Switch to <b>ACCOUNTS</b> → Approve & Post Receipt</p>
-            <p>5. Check <b>Audit & Outbox</b></p>
+            <p>4. Switch to <b>ACCOUNTS</b> → Approve &amp; Post Receipt</p>
+            <p>5. Check <b>Audit &amp; Outbox</b></p>
           </div>
         </aside>
 
-        <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40">
+        <div className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 flex justify-around py-2 z-40">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -549,21 +635,67 @@ export default function BelladDemoApp() {
           })}
         </div>
 
-        <main className="flex-1 p-6 pb-20 md:pb-6 overflow-x-auto space-y-6">
+        <main className="flex-1 p-5 md:p-6 pb-20 md:pb-8 overflow-x-auto space-y-5">
+          {/* Interactive 5-Step Flow Bar */}
+          <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
+            <div className="flex items-center justify-between gap-2 overflow-x-auto">
+              {flowSteps.map((s) => {
+                const isCurrentTab = activeTab === s.tab;
+                return (
+                  <button
+                    key={s.step}
+                    onClick={() => setActiveTab(s.tab)}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-all shrink-0 border ${
+                      isCurrentTab
+                        ? "bg-indigo-50/80 border-indigo-200 text-indigo-900"
+                        : "bg-slate-50/60 border-transparent hover:bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    <span
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        isCurrentTab
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {s.step}
+                    </span>
+                    <div>
+                      <div className="text-xs font-semibold leading-tight">{s.title}</div>
+                      <div className="text-[10px] text-slate-500">Role: {s.role}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {(activeTab === "inventory" || activeTab === "orders") && (
-            <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <input
-                  type="text"
-                  placeholder="Search VIN, Order No, Customer..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
+                <div className="relative">
+                  <FiSearch className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search VIN, Order No, Customer..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="border border-slate-300 rounded-lg pl-9 pr-8 py-1.5 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      aria-label="Clear search"
+                    >
+                      <FiX className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
                 <select
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
-                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm"
+                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="ALL">All Branches</option>
                   <option value="Hubli">Hubli</option>
@@ -575,7 +707,7 @@ export default function BelladDemoApp() {
                 {activeTab === "inventory" && (
                   <button
                     onClick={() => setShowPurchaseForm(!showPurchaseForm)}
-                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg"
+                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-xs transition-colors"
                   >
                     <Plus className="w-4 h-4" /> Inward Purchase + VIN
                   </button>
@@ -591,7 +723,7 @@ export default function BelladDemoApp() {
                       }
                       setShowOrderForm(!showOrderForm);
                     }}
-                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg"
+                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-xs transition-colors"
                   >
                     <Plus className="w-4 h-4" /> Create VIN Order
                   </button>
@@ -601,94 +733,137 @@ export default function BelladDemoApp() {
           )}
 
           {activeTab === "dashboard" && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Sales & Billing Command Center
-                  </h2>
-                  <p className="text-sm text-slate-500">
-                    Real-time aggregated metrics (replaces AppSheet Sales & Revenue Dashboard sheets)
-                  </p>
-                </div>
-                <button
-                  onClick={invalidateAll}
-                  className="inline-flex items-center gap-1.5 text-sm bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" /> Refresh
-                </button>
-              </div>
+            <motion.div
+              key="dashboard"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="space-y-6"
+            >
+              <SectionHeader
+                title="Sales & Billing Command Center"
+                subtitle="Real-time aggregated metrics (replaces AppSheet Sales & Revenue Dashboard sheets)"
+                action={
+                  <button
+                    onClick={invalidateAll}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium bg-white border border-slate-300 px-3.5 py-2 rounded-xl hover:bg-slate-50 shadow-xs transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                  </button>
+                }
+              />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <KpiCard
-                  title="Available VIN Stock"
-                  value={`${kpis?.in_stock ?? 0} / ${kpis?.total_vins ?? 0}`}
-                  sub="Units IN_STOCK across branches"
-                  icon={<Car className="w-5 h-5 text-emerald-600" />}
-                />
-                <KpiCard
-                  title="Pending Tally Billing"
-                  value={String(kpis?.pending_billing ?? 0)}
-                  sub={`${kpis?.billed_or_delivered ?? 0} Billed / Delivered`}
-                  icon={<ClipboardCheck className="w-5 h-5 text-indigo-600" />}
-                />
-                <KpiCard
-                  title="Total Order Value"
-                  value={formatINR(kpis?.total_revenue ?? 0)}
-                  sub={`Collected: ${formatINR(kpis?.total_collected ?? 0)}`}
-                  icon={<IndianRupee className="w-5 h-5 text-blue-600" />}
-                />
-                <KpiCard
-                  title="Pending Outbox Jobs"
-                  value={String(kpis?.pending_outbox ?? 0)}
-                  sub="WhatsApp / Realbooks / BG-BT"
-                  icon={<Activity className="w-5 h-5 text-amber-600" />}
-                />
-              </div>
+              {dashboardQuery.isLoading ? (
+                <LoadingSkeleton rows={3} />
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <KpiCard
+                      title="Available VIN Stock"
+                      value={`${kpis?.in_stock ?? 0} / ${kpis?.total_vins ?? 0}`}
+                      sub="Units IN_STOCK across branches"
+                      icon={<Car className="w-5 h-5 text-emerald-600" />}
+                      accentClass="bg-emerald-50 border-emerald-100"
+                    />
+                    <KpiCard
+                      title="Pending Tally Billing"
+                      value={String(kpis?.pending_billing ?? 0)}
+                      sub={`${kpis?.billed_or_delivered ?? 0} Billed / Delivered`}
+                      icon={<ClipboardCheck className="w-5 h-5 text-indigo-600" />}
+                      accentClass="bg-indigo-50 border-indigo-100"
+                    />
+                    <KpiCard
+                      title="Total Order Value"
+                      value={formatINR(kpis?.total_revenue ?? 0)}
+                      sub={`Collected: ${formatINR(kpis?.total_collected ?? 0)}`}
+                      icon={<IndianRupee className="w-5 h-5 text-blue-600" />}
+                      accentClass="bg-blue-50 border-blue-100"
+                    />
+                    <KpiCard
+                      title="Pending Outbox Jobs"
+                      value={String(kpis?.pending_outbox ?? 0)}
+                      sub="WhatsApp / Realbooks / BG-BT"
+                      icon={<Activity className="w-5 h-5 text-amber-600" />}
+                      accentClass="bg-amber-50 border-amber-100"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white p-5 rounded-xl border border-slate-200">
-                  <h3 className="font-semibold text-slate-800 mb-3">
-                    Branch Inventory Distribution
-                  </h3>
-                  <div className="space-y-3">
-                    {(dashboardQuery.data?.branches ?? []).map((b) => (
-                      <div
-                        key={b.branch}
-                        className="flex items-center justify-between text-sm bg-slate-50 px-3 py-2 rounded-lg"
-                      >
-                        <span className="font-medium text-slate-700">
-                          {b.branch}
-                        </span>
-                        <span className="font-semibold text-indigo-700">
-                          {b.total_units} VINs
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold text-slate-900">
+                          Branch Inventory Distribution
+                        </h3>
+                        <span className="text-xs text-slate-500">
+                          Total: {kpis?.total_vins ?? 0} VINs
                         </span>
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      {(dashboardQuery.data?.branches ?? []).length === 0 ? (
+                        <EmptyState
+                          icon={<Car className="w-5 h-5" />}
+                          title="No branch inventory yet"
+                          description="Inward a purchase invoice to see branch stock distribution."
+                        />
+                      ) : (
+                        <div className="space-y-3.5">
+                          {(dashboardQuery.data?.branches ?? []).map((b) => (
+                            <div key={b.branch} className="space-y-1.5">
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="font-medium text-slate-700">
+                                  {b.branch}
+                                </span>
+                                <span className="font-semibold text-indigo-700 tabular-nums">
+                                  {b.total_units} VINs
+                                </span>
+                              </div>
+                              <ProgressBar
+                                value={b.total_units}
+                                max={Math.max(kpis?.total_vins ?? 1, 1)}
+                                colorClass="bg-indigo-600"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
-                <div className="bg-white p-5 rounded-xl border border-slate-200">
-                  <h3 className="font-semibold text-slate-800 mb-3">
-                    Architecture Highlights (Why Faster than AppSheet)
-                  </h3>
-                  <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5">
-                    <li>
-                      <b>Zero Full-Table Syncs:</b> Paginated indexed SQL queries replace 29-table client syncs.
-                    </li>
-                    <li>
-                      <b>ACID State Machine:</b> <i>Send for Billing</i> freezes the order, creates Tally Billing, logs Audit, and queues Outbox in one transaction.
-                    </li>
-                    <li>
-                      <b>Backend RBAC & Freeze Lock:</b> API rejects edits to frozen orders unless Accounts/Admin approves an Unfreeze request.
-                    </li>
-                    <li>
-                      <b>Async Outbox Workers:</b> WhatsApp, Realbooks, and BG/BT calls never block user clicks.
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+                    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                      <h3 className="font-semibold text-slate-900">
+                        Collection &amp; Architecture Highlights
+                      </h3>
+                      <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                        <div className="flex justify-between text-xs font-medium text-slate-600">
+                          <span>Revenue Collected vs Total Order Value</span>
+                          <span className="tabular-nums font-semibold text-emerald-700">
+                            {formatINR(kpis?.total_collected ?? 0)} /{" "}
+                            {formatINR(kpis?.total_revenue ?? 0)}
+                          </span>
+                        </div>
+                        <ProgressBar
+                          value={kpis?.total_collected ?? 0}
+                          max={Math.max(kpis?.total_revenue ?? 1, 1)}
+                          colorClass="bg-emerald-600"
+                        />
+                      </div>
+                      <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5">
+                        <li>
+                          <b>Zero Full-Table Syncs:</b> Paginated indexed SQL queries replace 29-table client syncs.
+                        </li>
+                        <li>
+                          <b>ACID State Machine:</b> <i>Send for Billing</i> freezes the order, creates Tally Billing, logs Audit, and queues Outbox in one transaction.
+                        </li>
+                        <li>
+                          <b>Backend RBAC &amp; Freeze Lock:</b> API rejects edits to frozen orders unless Accounts/Admin approves an Unfreeze request.
+                        </li>
+                        <li>
+                          <b>Async Outbox Workers:</b> WhatsApp, Realbooks, and BG/BT calls never block user clicks.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </>
+              )}
+            </motion.div>
           )}
 
           {activeTab === "inventory" && (
@@ -1315,137 +1490,182 @@ export default function BelladDemoApp() {
         </main>
       </div>
 
-      {receiptOrderId !== null && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 className="font-bold text-slate-900">Post Tally Receipt</h3>
-            <div className="space-y-3 text-sm">
-              <input
-                className="w-full border rounded-lg px-3 py-2"
-                placeholder="Receipt No"
-                value={receiptForm.receipt_no}
-                onChange={(e) =>
-                  setReceiptForm({ ...receiptForm, receipt_no: e.target.value })
-                }
-              />
-              <select
-                className="w-full border rounded-lg px-3 py-2"
-                value={receiptForm.mode_of_payment}
-                onChange={(e) =>
-                  setReceiptForm({ ...receiptForm, mode_of_payment: e.target.value })
-                }
-              >
-                <option value="UPI">UPI</option>
-                <option value="NEFT">NEFT</option>
-                <option value="RTGS">RTGS</option>
-                <option value="Finance">Finance Disbursement</option>
-                <option value="Cash">Cash</option>
-              </select>
-              <input
-                className="w-full border rounded-lg px-3 py-2"
-                type="number"
-                placeholder="Amount (INR)"
-                value={receiptForm.amount}
-                onChange={(e) =>
-                  setReceiptForm({ ...receiptForm, amount: e.target.value })
-                }
-              />
-              <label className="flex items-center gap-2 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={receiptForm.mark_pr_done}
-                  onChange={(e) =>
-                    setReceiptForm({ ...receiptForm, mark_pr_done: e.target.checked })
-                  }
-                />
-                Mark PR Done & Vehicle Delivered (Triggers WhatsApp Delivery Alert)
-              </label>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setReceiptOrderId(null)}
-                className="px-4 py-2 text-sm bg-slate-100 rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => postReceiptMut.mutate()}
-                className="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
-              >
-                Post Receipt
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {chatOrderId !== null && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-xl">
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="font-bold text-slate-800">
-                Tally Billing Chat (Order #{chatOrderId})
-              </h3>
-              <button
-                onClick={() => setChatOrderId(null)}
-                className="text-sm text-slate-500 hover:text-slate-800"
-              >
-                Close
-              </button>
-            </div>
-            <div className="flex-1 p-4 overflow-y-auto space-y-3">
-              {(chatQuery.data ?? []).map((c) => (
-                <div key={c.id} className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-sm">
-                  <div className="flex justify-between text-xs text-slate-500 mb-1">
-                    <b>{c.sender_name}</b>
-                    <span>{c.sender_role}</span>
-                  </div>
-                  <p className="text-slate-800">{c.message}</p>
+      <AnimatePresence>
+        {receiptOrderId !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.18 }}
+              className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-slate-900 text-base">Post Tally Receipt</h3>
+                <button
+                  onClick={() => setReceiptOrderId(null)}
+                  className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100"
+                  aria-label="Close modal"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Receipt Number
+                  </label>
+                  <input
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    placeholder="Receipt No"
+                    value={receiptForm.receipt_no}
+                    onChange={(e) =>
+                      setReceiptForm({ ...receiptForm, receipt_no: e.target.value })
+                    }
+                  />
                 </div>
-              ))}
-            </div>
-            <div className="p-4 border-t border-slate-200 flex gap-2">
-              <input
-                className="flex-1 border rounded-lg px-3 py-2 text-sm"
-                placeholder="Type message to Accounts/Branch..."
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-              />
-              <button
-                onClick={() => chatInput.trim() && sendChatMut.mutate()}
-                className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
-              >
-                Send
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Mode of Payment
+                  </label>
+                  <select
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    value={receiptForm.mode_of_payment}
+                    onChange={(e) =>
+                      setReceiptForm({ ...receiptForm, mode_of_payment: e.target.value })
+                    }
+                  >
+                    <option value="UPI">UPI</option>
+                    <option value="NEFT">NEFT</option>
+                    <option value="RTGS">RTGS</option>
+                    <option value="Finance">Finance Disbursement</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Amount (INR)
+                  </label>
+                  <input
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    type="number"
+                    placeholder="Amount (INR)"
+                    value={receiptForm.amount}
+                    onChange={(e) =>
+                      setReceiptForm({ ...receiptForm, amount: e.target.value })
+                    }
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={receiptForm.mark_pr_done}
+                    onChange={(e) =>
+                      setReceiptForm({ ...receiptForm, mark_pr_done: e.target.checked })
+                    }
+                  />
+                  Mark PR Done &amp; Vehicle Delivered (Triggers WhatsApp Delivery Alert)
+                </label>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  onClick={() => setReceiptOrderId(null)}
+                  className="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => postReceiptMut.mutate()}
+                  disabled={postReceiptMut.isPending}
+                  className="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium disabled:opacity-60"
+                >
+                  {postReceiptMut.isPending ? "Posting..." : "Post Receipt"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-function KpiCard({
-  title,
-  value,
-  sub,
-  icon,
-}: {
-  title: string;
-  value: string;
-  sub: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-start justify-between">
-      <div>
-        <div className="text-xs font-medium text-slate-500">{title}</div>
-        <div className="text-2xl font-bold text-slate-900 mt-1">{value}</div>
-        <div className="text-xs text-slate-400 mt-1">{sub}</div>
-      </div>
-      <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-        {icon}
-      </div>
+      <AnimatePresence>
+        {chatOrderId !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex justify-end"
+          >
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl"
+            >
+              <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-indigo-600" />
+                  <h3 className="font-bold text-slate-800">
+                    Tally Billing Chat (Order #{chatOrderId})
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setChatOrderId(null)}
+                  className="text-slate-500 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-200"
+                  aria-label="Close chat"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 p-4 overflow-y-auto space-y-3">
+                {(chatQuery.data ?? []).length === 0 ? (
+                  <div className="text-center text-xs text-slate-400 py-8">
+                    No messages yet. Start a conversation with Accounts/Branch.
+                  </div>
+                ) : (
+                  (chatQuery.data ?? []).map((c) => (
+                    <div key={c.id} className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm">
+                      <div className="flex justify-between text-xs text-slate-500 mb-1">
+                        <b>{c.sender_name}</b>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-200/70 text-[10px] font-semibold">
+                          {c.sender_role}
+                        </span>
+                      </div>
+                      <p className="text-slate-800">{c.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="p-4 border-t border-slate-200 flex gap-2 bg-slate-50">
+                <input
+                  className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Type message & press Enter..."
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && chatInput.trim()) {
+                      sendChatMut.mutate();
+                    }
+                  }}
+                />
+                <button
+                  onClick={() => chatInput.trim() && sendChatMut.mutate()}
+                  disabled={sendChatMut.isPending}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Send
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
